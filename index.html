@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Nsofの自己紹介ページ。無料で使えるシンプルなWindowsアプリ（家計簿・タイマー）を公開しています。アカウント登録不要・オフライン対応。" />
+    <link rel="icon" href="data:," />
+    <title>Nsof｜無料Windowsツール開発</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        color-scheme: light dark;
+        --desktop:#d7e5f2;
+        --desktop-dot:rgba(37,84,140,.16);
+        --window:#ffffff;
+        --window-soft:#f2f6fb;
+        --ink:#16283c;
+        --muted:#54687e;
+        --line:#c9d8e8;
+        --bar:#1f5fa8;
+        --bar-ink:#ffffff;
+        --accent:#1f6fd0;
+        --accent-ink:#ffffff;
+        --orange:#e87a1e;
+        --green:#1d9e75;
+        --shadow:0 14px 34px rgba(22,55,94,.18), 0 2px 6px rgba(22,55,94,.12);
+        --chip:#e7f0fa;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --desktop:#0d1826;
+          --desktop-dot:rgba(140,185,235,.14);
+          --window:#16263a;
+          --window-soft:#1b2f47;
+          --ink:#eaf2fb;
+          --muted:#a9bfd6;
+          --line:#2e4a68;
+          --bar:#174a84;
+          --bar-ink:#ffffff;
+          --accent:#4da3f2;
+          --accent-ink:#08182c;
+          --orange:#f59a4c;
+          --green:#3ecf9b;
+          --shadow:0 14px 34px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.4);
+          --chip:#1f3a57;
+        }
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      @media (prefers-reduced-motion: reduce){
+        html{scroll-behavior:auto}
+        *{transition:none !important; animation:none !important}
+      }
+      body{
+        margin:0;
+        font-family:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif;
+        color:var(--ink);
+        background-color:var(--desktop);
+        background-image:radial-gradient(var(--desktop-dot) 1.4px, transparent 1.5px);
+        background-size:22px 22px;
+        line-height:1.75;
+        padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+      }
+      h1,h2,h3{font-family:"M PLUS Rounded 1c","BIZ UDPGothic",sans-serif;line-height:1.35;margin:0}
+      a{color:var(--accent)}
+      .wrap{max-width:980px;margin:0 auto;padding:28px 18px 56px}
+
+      /* ---- window chrome ---- */
+      .window{
+        background:var(--window);
+        border:1px solid var(--line);
+        border-radius:14px;
+        box-shadow:var(--shadow);
+        overflow:hidden;
+        margin-bottom:26px;
+      }
+      .titlebar{
+        display:flex;align-items:center;gap:10px;
+        background:var(--bar);color:var(--bar-ink);
+        padding:8px 10px 8px 16px;
+        font-family:"M PLUS Rounded 1c",sans-serif;font-weight:700;font-size:.92rem;
+        letter-spacing:.02em;
+      }
+      .titlebar .ticon{flex:none;display:grid;place-items:center;width:22px;height:22px}
+      .titlebar .ttitle{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .winbtns{display:flex;gap:6px;flex:none}
+      .winbtn{
+        width:38px;height:32px;border:0;border-radius:7px;cursor:pointer;
+        background:rgba(255,255,255,.16);color:#fff;
+        display:grid;place-items:center;font-size:15px;line-height:1;
+        transition:background .15s;
+      }
+      .winbtn:hover{background:rgba(255,255,255,.32)}
+      .winbtn:focus-visible, a:focus-visible, button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+      .winbody{padding:26px 28px 30px}
+      .window.collapsed .winbody{display:none}
+
+      /* ---- hero ---- */
+      .hero-grid{display:flex;gap:28px;align-items:flex-start}
+      .avatar{
+        flex:none;width:132px;height:132px;border-radius:28px;
+        background:var(--chip);border:1px solid var(--line);
+        display:grid;place-items:center;
+      }
+      .hero-main{flex:1;min-width:0}
+      .name-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px}
+      h1{font-size:clamp(2.1rem,6vw,3rem);font-weight:800;letter-spacing:.01em}
+      .handle{color:var(--muted);font-weight:700}
+      .tagline{
+        display:inline-block;margin-top:8px;padding:3px 14px;border-radius:999px;
+        background:var(--orange);color:#fff;font-weight:700;font-size:.92rem;
+        font-family:"M PLUS Rounded 1c",sans-serif;
+      }
+      @media (prefers-color-scheme: dark){ .tagline{color:#241203} }
+      .intro{margin:16px 0 0;font-size:1.02rem}
+      .intro p{margin:0 0 10px}
+      .quicklinks{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+      .btn{
+        display:inline-flex;align-items:center;gap:8px;
+        min-height:46px;padding:10px 20px;border-radius:10px;
+        font-family:"M PLUS Rounded 1c",sans-serif;font-weight:700;font-size:.98rem;
+        text-decoration:none;border:1.5px solid var(--accent);
+        transition:transform .12s, background .15s;
+      }
+      .btn.primary{background:var(--accent);color:var(--accent-ink)}
+      .btn.ghost{background:transparent;color:var(--accent)}
+      .btn:hover{transform:translateY(-1px)}
+      .btn svg{flex:none}
+
+      /* ---- section headings inside windows ---- */
+      .sec-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+      .sec-head h2{font-size:1.45rem;font-weight:800}
+      .sec-sub{color:var(--muted);margin:0 0 18px}
+
+      /* ---- principles list ---- */
+      .principles{list-style:none;margin:0;padding:0}
+      .principles li{
+        display:flex;gap:16px;padding:16px 4px;
+        border-top:1px dashed var(--line);
+      }
+      .principles li:first-child{border-top:0;padding-top:4px}
+      .p-icon{
+        flex:none;width:48px;height:48px;border-radius:13px;
+        background:var(--chip);display:grid;place-items:center;color:var(--accent);
+      }
+      .principles h3{font-size:1.05rem;margin-bottom:2px}
+      .principles p{margin:0;color:var(--muted);font-size:.96rem}
+
+      /* ---- works ---- */
+      .works{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+      .work{
+        border:1px solid var(--line);border-radius:14px;overflow:hidden;
+        background:var(--window-soft);display:flex;flex-direction:column;
+      }
+      .work-art{padding:22px 22px 6px;display:grid;place-items:center}
+      .work-body{padding:14px 22px 22px;display:flex;flex-direction:column;flex:1}
+      .work-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+      .work h3{font-size:1.22rem;font-weight:800}
+      .price{
+        font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:.85rem;
+        color:var(--green);border:1.5px solid var(--green);border-radius:999px;padding:1px 11px;
+      }
+      .work p{color:var(--muted);font-size:.96rem;margin:8px 0 12px}
+      .feats{list-style:none;margin:0 0 18px;padding:0;font-size:.93rem}
+      .feats li{padding-left:1.35em;position:relative;margin-bottom:4px}
+      .feats li::before{
+        content:"";position:absolute;left:2px;top:.52em;width:7px;height:7px;
+        border-radius:2px;background:var(--orange);
+      }
+      .work .btn{margin-top:auto;align-self:flex-start}
+
+      /* ---- next / roadmap ---- */
+      .road{display:flex;gap:18px;align-items:flex-start}
+      .road-badge{
+        flex:none;font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;
+        background:var(--chip);color:var(--accent);border-radius:12px;
+        padding:10px 14px;text-align:center;line-height:1.4;font-size:.9rem;
+      }
+      .road p{margin:0 0 8px}
+      .road p:last-child{margin-bottom:0;color:var(--muted);font-size:.96rem}
+
+      /* ---- links ---- */
+      .linklist{list-style:none;margin:0;padding:0}
+      .linklist li{border-top:1px dashed var(--line)}
+      .linklist li:first-child{border-top:0}
+      .linklist a{
+        display:flex;align-items:center;gap:16px;
+        min-height:60px;padding:12px 6px;text-decoration:none;color:var(--ink);
+        border-radius:10px;
+      }
+      .linklist a:hover{background:var(--window-soft)}
+      .l-icon{
+        flex:none;width:44px;height:44px;border-radius:12px;background:var(--chip);
+        display:grid;place-items:center;color:var(--accent);
+        font-family:"M PLUS Rounded 1c",sans-serif;font-weight:800;font-size:1.05rem;
+      }
+      .l-text{flex:1;min-width:0}
+      .l-name{font-family:"M PLUS Rounded 1c",sans-serif;font-weight:700;display:block;line-height:1.4}
+      .l-desc{color:var(--muted);font-size:.9rem;display:block;line-height:1.5;overflow-wrap:anywhere}
+      .l-arrow{flex:none;color:var(--muted);font-size:1.15rem}
+
+      .copyrow{margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+      .copybtn{
+        min-height:46px;padding:10px 20px;border-radius:10px;cursor:pointer;
+        border:1.5px solid var(--accent);background:transparent;color:var(--accent);
+        font-family:"M PLUS Rounded 1c",sans-serif;font-weight:700;font-size:.95rem;
+      }
+      .copybtn:hover{background:var(--chip)}
+      .copymsg{color:var(--green);font-weight:700;font-size:.92rem;min-height:1.4em}
+
+      footer{
+        text-align:center;color:var(--muted);font-size:.9rem;padding:6px 12px 0;
+      }
+      footer .taskbar{
+        display:inline-flex;align-items:center;gap:10px;
+        background:var(--window);border:1px solid var(--line);border-radius:999px;
+        padding:8px 20px;box-shadow:var(--shadow);
+      }
+      .dot{width:9px;height:9px;border-radius:50%;background:var(--green);flex:none}
+
+      @media (max-width:720px){
+        .wrap{padding:18px 12px 48px}
+        .winbody{padding:22px 18px 24px}
+        .hero-grid{flex-direction:column;align-items:center;text-align:center}
+        .name-row{justify-content:center}
+        .quicklinks{justify-content:center}
+        .works{grid-template-columns:1fr}
+        .road{flex-direction:column}
+        .principles li{gap:12px}
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+
+      <!-- ===== 自己紹介 ===== -->
+      <section class="window" aria-label="自己紹介">
+        <div class="titlebar">
+          <span class="ticon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+          </span>
+          <span class="ttitle">自己紹介 — Nsof</span>
+          <span class="winbtns">
+            <button type="button" class="winbtn" data-collapse aria-expanded="true" aria-label="自己紹介を折りたたむ">−</button>
+          </span>
+        </div>
+        <div class="winbody">
+          <div class="hero-grid">
+            <div class="avatar" aria-hidden="true">
+              <!-- toolbox + gear mark -->
+              <svg width="92" height="92" viewBox="0 0 120 120" fill="none">
+                <path d="M42 44V34a10 10 0 0 1 10-10h16a10 10 0 0 1 10 10v10" stroke="#1f6fd0" stroke-width="7" stroke-linecap="round"/>
+                <rect x="16" y="44" width="88" height="56" rx="10" fill="#1f6fd0"/>
+                <rect x="16" y="62" width="88" height="8" fill="#174a84"/>
+                <rect x="50" y="56" width="20" height="20" rx="5" fill="#f2f6fb"/>
+                <circle cx="60" cy="66" r="4" fill="#e87a1e"/>
+                <g transform="translate(88 30)">
+                  <path d="M0-13l2.6 4.6L7.8-10l-1.4 5.2L11-2l-4.6 2.6L8 5.8 2.8 4.4 0 9l-2.8-4.6L-8 5.8l1.4-5.2L-11-2l4.6-2.6L-7.8-10l5.2 1.6z" fill="#e87a1e"/>
+                  <circle r="3.4" fill="#fff"/>
+                </g>
+              </svg>
+            </div>
+            <div class="hero-main">
+              <div class="name-row">
+                <h1>Nsof</h1>
+                <span class="handle">@nsof10254 ／ BOOTH：しう</span>
+              </div>
+              <span class="tagline">無料Windowsツール開発</span>
+              <div class="intro">
+                <p>無料で使えるシンプルなWindowsアプリを公開しています。</p>
+                <p>アカウント登録不要・オフラインで使えるツールを中心に配布中です。「ちょっとした作業を、迷わずすぐ終わらせられる」道具を目指して、家計簿やタイマーなど、毎日使える小さなアプリを作っています。</p>
+              </div>
+              <div class="quicklinks">
+                <a class="btn primary" href="https://nsofstore.booth.pm/" target="_blank" rel="noopener">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10"/><path d="M3 6l1.5-3h15L21 6c0 2-1.6 3.5-3.5 3.5S14 8 14 6c0 2-1.6 3.5-3.5 3.5S7 8 7 6c0 2-1.6 3.5-3.5 3.5S3 8 3 6z"/></svg>
+                  BOOTHでツールを見る
+                </a>
+                <a class="btn ghost" href="https://x.com/nsof10254?s=11" target="_blank" rel="noopener">X（@nsof10254）</a>
+                <a class="btn ghost" href="https://github.com/NaSho-san-miyagi" target="_blank" rel="noopener">GitHub</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== こだわり ===== -->
+      <section class="window" aria-label="ツールづくりのこだわり">
+        <div class="titlebar">
+          <span class="ticon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18v3h3l5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg>
+          </span>
+          <span class="ttitle">ツールづくりのこだわり</span>
+          <span class="winbtns">
+            <button type="button" class="winbtn" data-collapse aria-expanded="true" aria-label="こだわりを折りたたむ">−</button>
+          </span>
+        </div>
+        <div class="winbody">
+          <ul class="principles">
+            <li>
+              <span class="p-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/><path d="M3 3l18 18" stroke="#e87a1e"/></svg>
+              </span>
+              <div>
+                <h3>アカウント登録は不要</h3>
+                <p>ダウンロードして起動するだけ。メールアドレスの登録も、ログインもいりません。</p>
+              </div>
+            </li>
+            <li>
+              <span class="p-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/><path d="M3 3l18 18" stroke="#e87a1e"/></svg>
+              </span>
+              <div>
+                <h3>オフラインで使える</h3>
+                <p>データは自分のパソコンの中だけに保存。ネットにつながっていなくても使えて、大切な記録を外に送ることもありません。</p>
+              </div>
+            </li>
+            <li>
+              <span class="p-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><circle cx="6.5" cy="6.5" r=".6" fill="currentColor"/><path d="M7 14h6M7 17h10"/></svg>
+              </span>
+              <div>
+                <h3>シンプルで迷わない画面</h3>
+                <p>機能を詰め込みすぎず、開いてすぐ目的の操作ができる画面を目指しています。</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ===== 公開中のツール ===== -->
+      <section class="window" aria-label="公開中のツール">
+        <div class="titlebar">
+          <span class="ticon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M3 13h18"/></svg>
+          </span>
+          <span class="ttitle">公開中のツール（無料）</span>
+          <span class="winbtns">
+            <button type="button" class="winbtn" data-collapse aria-expanded="true" aria-label="公開中のツールを折りたたむ">−</button>
+          </span>
+        </div>
+        <div class="winbody">
+          <div class="works">
+
+            <article class="work">
+              <div class="work-art" aria-hidden="true">
+                <svg width="200" height="118" viewBox="0 0 200 118" fill="none">
+                  <rect x="14" y="10" width="172" height="98" rx="9" fill="var(--window)" stroke="var(--line)" stroke-width="2"/>
+                  <path d="M14 19a9 9 0 0 1 9-9h154a9 9 0 0 1 9 9v11H14z" fill="#1f6fd0"/>
+                  <circle cx="28" cy="20" r="3" fill="#fff"/><circle cx="40" cy="20" r="3" fill="#fff" opacity=".65"/>
+                  <rect x="26" y="42" width="66" height="9" rx="4.5" fill="var(--line)"/>
+                  <rect x="26" y="58" width="44" height="9" rx="4.5" fill="var(--line)" opacity=".7"/>
+                  <rect x="26" y="82" width="52" height="15" rx="7.5" fill="#e87a1e"/>
+                  <rect x="116" y="70" width="14" height="28" rx="3" fill="#1d9e75"/>
+                  <rect x="136" y="56" width="14" height="42" rx="3" fill="#1f6fd0"/>
+                  <rect x="156" y="44" width="14" height="54" rx="3" fill="#e87a1e"/>
+                </svg>
+              </div>
+              <div class="work-body">
+                <div class="work-top">
+                  <h3>シンプル家計簿</h3>
+                  <span class="price">無料</span>
+                </div>
+                <p>アカウント不要・オフラインで使える家計簿アプリ。収入と支出を記録して、月ごとのお金の流れを見返せます。</p>
+                <ul class="feats">
+                  <li>カテゴリは自由に追加・編集可能</li>
+                  <li>予算を設定して使いすぎをチェック</li>
+                  <li>記録はCSVに書き出して表計算ソフトでも使える</li>
+                </ul>
+                <a class="btn primary" href="https://nsofstore.booth.pm/" target="_blank" rel="noopener">BOOTHで見る</a>
+              </div>
+            </article>
+
+            <article class="work">
+              <div class="work-art" aria-hidden="true">
+                <svg width="200" height="118" viewBox="0 0 200 118" fill="none">
+                  <rect x="14" y="10" width="172" height="98" rx="9" fill="var(--window)" stroke="var(--line)" stroke-width="2"/>
+                  <path d="M14 19a9 9 0 0 1 9-9h154a9 9 0 0 1 9 9v11H14z" fill="#e87a1e"/>
+                  <circle cx="28" cy="20" r="3" fill="#fff"/><circle cx="40" cy="20" r="3" fill="#fff" opacity=".65"/>
+                  <circle cx="72" cy="70" r="26" stroke="#1f6fd0" stroke-width="6" fill="none" stroke-dasharray="122 42" stroke-linecap="round" transform="rotate(-90 72 70)"/>
+                  <path d="M72 56v14l10 7" stroke="#e87a1e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <rect x="118" y="46" width="52" height="13" rx="6.5" fill="var(--line)"/>
+                  <rect x="118" y="66" width="38" height="13" rx="6.5" fill="var(--line)" opacity=".7"/>
+                  <rect x="118" y="86" width="46" height="13" rx="6.5" fill="#1d9e75"/>
+                </svg>
+              </div>
+              <div class="work-body">
+                <div class="work-top">
+                  <h3>シンプルタイマー</h3>
+                  <span class="price">無料</span>
+                </div>
+                <p>タイマーとストップウォッチをひとつにまとめた、作業や勉強のお供にちょうどいいアプリです。</p>
+                <ul class="feats">
+                  <li>よく使う時間はプリセットからワンタップ</li>
+                  <li>ストップウォッチはラップ計測に対応</li>
+                  <li>集中25分＋休憩5分のポモドーロモード</li>
+                </ul>
+                <a class="btn primary" href="https://nsofstore.booth.pm/items/9454666" target="_blank" rel="noopener">BOOTHで見る</a>
+              </div>
+            </article>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== これから ===== -->
+      <section class="window" aria-label="これから作るもの">
+        <div class="titlebar">
+          <span class="ticon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+          </span>
+          <span class="ttitle">これから作るもの</span>
+          <span class="winbtns">
+            <button type="button" class="winbtn" data-collapse aria-expanded="true" aria-label="これから作るものを折りたたむ">−</button>
+          </span>
+        </div>
+        <div class="winbody">
+          <div class="road">
+            <div class="road-badge">開発予定</div>
+            <div>
+              <p><strong>メモ／ToDoアプリ</strong>を次のツールとして計画中です。</p>
+              <p>まずはWindowsアプリとして、パソコンの中で完結するローカル保存版から作る予定です。家計簿やタイマーと同じく、アカウント不要で気軽に使える形を目指します。進捗はXでお知らせします。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== リンク ===== -->
+      <section class="window" aria-label="リンク集">
+        <div class="titlebar">
+          <span class="ticon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+          </span>
+          <span class="ttitle">リンク集</span>
+          <span class="winbtns">
+            <button type="button" class="winbtn" data-collapse aria-expanded="true" aria-label="リンク集を折りたたむ">−</button>
+          </span>
+        </div>
+        <div class="winbody">
+          <ul class="linklist">
+            <li>
+              <a href="https://nsofstore.booth.pm/" target="_blank" rel="noopener">
+                <span class="l-icon" aria-hidden="true">B</span>
+                <span class="l-text">
+                  <span class="l-name">BOOTH — nsofstore</span>
+                  <span class="l-desc">無料Windowsツールの配布場所（家計簿・タイマー公開中）</span>
+                </span>
+                <span class="l-arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://x.com/nsof10254?s=11" target="_blank" rel="noopener">
+                <span class="l-icon" aria-hidden="true">X</span>
+                <span class="l-text">
+                  <span class="l-name">X — @nsof10254</span>
+                  <span class="l-desc">開発記録や新ツールの告知はこちら</span>
+                </span>
+                <span class="l-arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://github.com/NaSho-san-miyagi" target="_blank" rel="noopener">
+                <span class="l-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6"/><path d="M16 6l6 6-6 6"/></svg>
+                </span>
+                <span class="l-text">
+                  <span class="l-name">GitHub — NaSho-san-miyagi</span>
+                  <span class="l-desc">github.com/NaSho-san-miyagi</span>
+                </span>
+                <span class="l-arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          </ul>
+          <div class="copyrow">
+            <button type="button" class="copybtn" id="copyIntro">紹介文をコピー</button>
+            <span class="copymsg" id="copyMsg" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span class="taskbar">
+          <span class="dot" aria-hidden="true"></span>
+          <span>Nsof — 無料で使えるシンプルなWindowsアプリを公開中</span>
+        </span>
+      </footer>
+
+    </main>
+
+    <script>
+      // Window minimize buttons collapse/expand each section.
+      document.querySelectorAll("[data-collapse]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var win = btn.closest(".window");
+          var collapsed = win.classList.toggle("collapsed");
+          btn.setAttribute("aria-expanded", String(!collapsed));
+          btn.textContent = collapsed ? "＋" : "−";
+          var label = btn.getAttribute("aria-label") || "";
+          btn.setAttribute("aria-label", label.replace(collapsed ? "折りたたむ" : "開く", collapsed ? "開く" : "折りたたむ"));
+        });
+      });
+
+      // Copy the short profile text for reuse on X / BOOTH etc.
+      var introText = [
+        "無料で使えるシンプルなWindowsアプリを公開しています。",
+        "アカウント登録不要・オフライン対応のツールを中心に配布中。",
+        "家計簿／タイマー公開中｜BOOTH: nsofstore.booth.pm",
+        "GitHub: github.com/NaSho-san-miyagi"
+      ].join("\n");
+      var copyBtn = document.getElementById("copyIntro");
+      var copyMsg = document.getElementById("copyMsg");
+      copyBtn.addEventListener("click", function () {
+        function done(ok) {
+          copyMsg.textContent = ok ? "コピーしました" : "コピーできませんでした";
+          setTimeout(function () { copyMsg.textContent = ""; }, 3000);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(introText).then(function () { done(true); }, function () { done(false); });
+        } else {
+          var ta = document.createElement("textarea");
+          ta.value = introText;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+          document.body.removeChild(ta);
+          done(ok);
+        }
+      });
+    </script>
+  </body>
+</html>
